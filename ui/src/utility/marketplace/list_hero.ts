@@ -7,16 +7,20 @@ export const listHero = (
 ) => {
   const tx = new Transaction();
 
-  // TODO: Convert SUI to MIST (1 SUI = 1,000,000,000 MIST)
-  // const priceInMist = ?
 
-  // TODO: Add moveCall to list a hero for sale
-  // Function: `${packageId}::marketplace::list_hero`
-  // Arguments: heroId (object), priceInMist (u64)
-  // Hints:
-  // - Use tx.object() for the hero object
-  // - Use tx.pure.u64() for the price in MIST
-  // - Remember: 1 SUI = 1_000_000_000 MIST
+  
+  // 1️⃣ SUI → MIST dönüşümü (1 SUI = 1,000,000,000 MIST)
+  const priceInMist = BigInt(priceInSui) * 1_000_000_000n;
 
+  // 2️⃣ Move call ile kahramanı listele
+  tx.moveCall({
+    target: `${packageId}::marketplace::list_hero`,
+    arguments: [
+      tx.object(heroId),           // NFT objesi
+      tx.pure.u64(priceInMist),    // fiyat (MIST cinsinden)
+    ],
+  });
+
+ 
   return tx;
 };
